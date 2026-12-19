@@ -19,7 +19,7 @@ def test_rescan_runs_same_settings_and_shows_comparison(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "t.db")
     monkeypatch.setattr(config, "SUPABASE_URL", ""); monkeypatch.setattr(config, "SUPABASE_KEY", "")
     t0 = datetime.now(timezone.utc) - timedelta(hours=1)
-    first = mk("first", 60.0, t0, {"language": "ur", "performance_engine": "pagespeed", "use_ai": False, "ai_model": "m-x"})
+    first = mk("first", 60.0, t0, {"language": "ur", "use_ai": False, "ai_model": "m-x"})
     repo.save_report(first)
     seen = {}
 
@@ -38,7 +38,7 @@ def test_rescan_runs_same_settings_and_shows_comparison(monkeypatch, tmp_path):
     [b for b in at.button if "Re-scan" in b.label][0].click().run()
     assert not at.exception
     cfg = seen["cfg"]
-    assert (cfg.target_url, cfg.language, cfg.performance_engine, cfg.use_ai, cfg.ai_model) == ("https://8.8.8.8/", "ur", "pagespeed", False, "m-x")
+    assert (cfg.target_url, cfg.language, cfg.use_ai, cfg.ai_model) == ("https://8.8.8.8/", "ur", False, "m-x")
     assert cfg.authorization_confirmed
     assert any("60" in s.value and "82.5" in s.value and "+22.5" in s.value for s in at.success)
     assert "Retest comparison" in [t.label for t in at.tabs]

@@ -12,9 +12,9 @@ def render_performance_tab(report):
     m = report.performance_metrics
     st.header("Google PageSpeed Insights")
     if m.get("lh_performance_score") is None and not any(m.get(x["key"]) is not None for x in pm.METRICS):
-        st.info("No performance data for this scan. Choose a performance engine (PageSpeed Insights or Lighthouse) and scan again.")
+        st.info("No performance data for this scan. Google PageSpeed Insights could not test this URL (see Test coverage for the reason), e.g. it cannot reach localhost or private sites.")
         return
-    source = m.get("performance_source", "Lighthouse")
+    source = m.get("performance_source", "PageSpeed Insights")
     st.caption(f"Data source for this scan: {source}. These results are shown for reference and are kept separate from the ShipCheck readiness score.")
 
     summ = m.get("psi_summary") or {"lines": deterministic_summary(m), "by": "automatic summary"}
@@ -23,7 +23,7 @@ def render_performance_tab(report):
     st.markdown(f'<div class="sc-summary"><ol>{items}</ol></div>', unsafe_allow_html=True)
     st.caption(f"Written by: {summ.get('by', 'automatic summary')}")
 
-    st.markdown("**Lighthouse category scores**")
+    st.markdown("**PageSpeed category scores**")
     cats = pm.category_rows(m)
     cols = st.columns(len(cats))
     for col, c in zip(cols, cats):

@@ -20,7 +20,6 @@ class ScanConfig(BaseModel):
     target_url: str
     language: str = "en"  # "en" | "ur"
     viewports: List[str] = ["mobile", "desktop"]
-    performance_engine: str = "auto"  # auto | lighthouse | pagespeed | off
     use_ai: bool = True
     ai_model: Optional[str] = None  # overrides the default Groq model for this scan
     authorization_confirmed: bool = False

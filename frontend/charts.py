@@ -106,4 +106,4 @@ def legend() -> str:
             f'<span style="color:{pm.RATING_COLOR[pm.GOOD]}">■</span> good &nbsp;'
             f'<span style="color:{pm.RATING_COLOR[pm.NEEDS]}">■</span> needs improvement &nbsp;'
             f'<span style="color:{pm.RATING_COLOR[pm.POOR]}">■</span> poor &nbsp;· the dark marker shows where this page falls. '
-            "Thresholds are Google's Core Web Vitals / Lighthouse guidance.</div>")
+            "Thresholds are Google's Core Web Vitals guidance.</div>")

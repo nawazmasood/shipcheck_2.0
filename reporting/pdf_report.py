@@ -157,7 +157,7 @@ def build_pdf(report: ScanReport) -> bytes:
         el.append(P("No performance data was collected for this scan."))
     else:
         summ = m.get("psi_summary") or {"lines": deterministic_summary(m), "by": "automatic summary", "language": "en"}
-        el.append(P(f"Data source: {_clean(m.get('performance_source', 'Lighthouse'))}. Summary written by: {_clean(summ.get('by'))}.", "small"))
+        el.append(P(f"Data source: {_clean(m.get('performance_source', 'PageSpeed Insights'))}. Summary written by: {_clean(summ.get('by'))}.", "small"))
         if summ.get("language", "en") == "en":
             for n, line in enumerate(summ["lines"][:5], 1):
                 el.append(P(f"{n}. {_clean(line)}"))
@@ -165,7 +165,7 @@ def build_pdf(report: ScanReport) -> bytes:
             for n, line in enumerate(deterministic_summary(m), 1):
                 el.append(P(f"{n}. {_clean(line)}"))
         el.append(Spacer(1, 6))
-        crow = [["Lighthouse category", "Score", "Rating", "Meaning"]]
+        crow = [["PageSpeed category", "Score", "Rating", "Meaning"]]
         cex = []
         for n, c in enumerate(pm.category_rows(m), 1):
             crow.append([c["label"], "n/a" if c["value"] is None else str(c["value"]), pm.RATING_LABEL.get(c["rating"], "n/a"), P(_clean(c["measures"] + " " + c["result_meaning"]), "cell")])

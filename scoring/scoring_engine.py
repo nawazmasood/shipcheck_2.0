@@ -10,7 +10,7 @@ WEIGHTS = {c: 20.0 for c in Category}
 DEDUCTIONS = {Severity.CRITICAL: 10.0, Severity.HIGH: 5.0, Severity.MEDIUM: 2.0, Severity.LOW: 0.5, Severity.INFO: 0.0}
 CATEGORY_ENGINES = {
     Category.MOBILE_UX: ["browser"],
-    Category.PERFORMANCE: ["lighthouse"],
+    Category.PERFORMANCE: ["pagespeed"],
     Category.ACCESSIBILITY: ["accessibility"],
     Category.SECURITY_LINKS: ["security", "links"],
     Category.SEO_CONTENT: ["seo", "html"],

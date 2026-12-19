@@ -9,7 +9,7 @@ from ai.retest_analyst import compare_reports
 from database import report_repository as repo
 from engine.accessibility_audit import parse_axe
 from engine.html_audit import run_html_audit
-from engine.lighthouse_audit import parse_lighthouse
+from engine.pagespeed_audit import parse_lighthouse
 from engine.security_audit import audit_credentials, audit_headers_and_html, scan_text_for_secrets
 from engine.seo_audit import run_seo_audit
 from engine.url_validator import validate_url
@@ -30,7 +30,7 @@ def cov(*done, failed=()):
            [TestCoverage(engine_name=e, execution_status="failed") for e in failed]
 
 
-ALL = ["browser", "links", "seo", "html", "security", "accessibility", "lighthouse"]
+ALL = ["browser", "links", "seo", "html", "security", "accessibility", "pagespeed"]
 
 
 # ---------------- URL validation / SSRF ----------------
@@ -73,14 +73,14 @@ def test_weights_and_severities():
 
 
 def test_failed_engine_never_gets_full_marks():
-    cats, overall, pct = calculate_scores([], cov(*[e for e in ALL if e != "lighthouse"], failed=["lighthouse"]))
+    cats, overall, pct = calculate_scores([], cov(*[e for e in ALL if e != "pagespeed"], failed=["pagespeed"]))
     perf = next(c for c in cats if c.category == Category.PERFORMANCE)
     assert perf.score is None and not perf.tested
     assert pct == 80.0 and overall == 100.0  # computed from tested categories only, coverage disclosed
 
 
 def test_partial_category_capped():
-    cats, _, _ = calculate_scores([], cov("browser", "links", "seo", "html", "accessibility", "lighthouse", failed=["security"]))
+    cats, _, _ = calculate_scores([], cov("browser", "links", "seo", "html", "accessibility", "pagespeed", failed=["security"]))
     sec = next(c for c in cats if c.category == Category.SECURITY_LINKS)
     assert sec.coverage_status == "partial" and sec.score == 89.0
 

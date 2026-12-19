@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import traceback
 from typing import Callable, List, Optional
-from urllib.parse import urldefrag, urlparse
+from urllib.parse import urldefrag
 
 import config
 from ai.llm import get_provider
@@ -12,12 +12,11 @@ from ai.psi_summarizer import summarize_pagespeed
 from engine.accessibility_audit import run_accessibility_audit
 from engine.browser_audit import BrowserResult, run_browser_audit
 from engine.html_audit import run_html_audit
-from engine.lighthouse_audit import lighthouse_available, run_lighthouse_audit
 from engine.pagespeed_audit import run_pagespeed_audit
 from engine.link_audit import run_link_audit
 from engine.security_audit import run_security_audit
 from engine.seo_audit import run_seo_audit
-from engine.url_validator import is_private_host, validate_url
+from engine.url_validator import validate_url
 from models.schemas import Issue, ScanConfig, ScanReport, TestCoverage
 from scoring.normalizer import normalize
 from scoring.scoring_engine import calculate_scores, verdict
@@ -45,8 +44,7 @@ def run_scan(cfg: ScanConfig, progress: Optional[Progress] = None) -> ScanReport
 
     issues: List[Issue] = []
     coverage: List[TestCoverage] = []
-    metrics: dict = {"scan_settings": {"language": cfg.language, "performance_engine": cfg.performance_engine,
-                                       "use_ai": cfg.use_ai, "ai_model": cfg.ai_model}}
+    metrics: dict = {"scan_settings": {"language": cfg.language, "use_ai": cfg.use_ai, "ai_model": cfg.ai_model}}
     screenshots: dict = {}
     browser: Optional[BrowserResult] = None
 
@@ -100,29 +98,16 @@ def run_scan(cfg: ScanConfig, progress: Optional[Progress] = None) -> ScanReport
     except Exception as e:
         record("accessibility", False, err=str(e)[:300])
 
-    # 5. Performance (local Lighthouse or Google PageSpeed Insights) -------------------
-    engine = cfg.performance_engine
-    if engine == "auto":
-        if lighthouse_available():
-            engine = "lighthouse"
-        elif not is_private_host(urlparse(url).hostname or ""):
-            engine = "pagespeed"
-        else:
-            engine = "off"
-    if engine in ("lighthouse", "pagespeed"):
-        label = "Lighthouse" if engine == "lighthouse" else "PageSpeed Insights"
-        emit("performance", 62, f"Running {label} (this can take 30-90s)")
-        try:
-            lh_metrics, lh_issues = run_lighthouse_audit(url) if engine == "lighthouse" else run_pagespeed_audit(url)
-            lh_metrics["performance_source"] = label
-            metrics.update(lh_metrics)
-            issues += lh_issues
-            record("lighthouse", True)  # scoring treats both sources as the performance engine
-        except Exception as e:
-            record("lighthouse", False, err=f"{label}: {str(e)[:280]}")
-    else:
-        coverage.append(TestCoverage(engine_name="lighthouse", execution_status="skipped",
-                                     error_message="Performance testing skipped or no engine available"))
+    # 5. Performance (Google PageSpeed Insights) --------------------------------------
+    emit("performance", 62, "Running Google PageSpeed Insights (this can take 30-90s)")
+    try:
+        psi_metrics, psi_issues = run_pagespeed_audit(url)
+        psi_metrics["performance_source"] = "PageSpeed Insights"
+        metrics.update(psi_metrics)
+        issues += psi_issues
+        record("pagespeed", True)
+    except Exception as e:
+        record("pagespeed", False, err=str(e)[:300])
 
     # 6. Normalise + score ----------------------------------------------------------
     emit("scoring", 78, "Normalising findings and calculating score")

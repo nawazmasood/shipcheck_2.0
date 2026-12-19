@@ -18,7 +18,7 @@ def deterministic_summary(m: Dict[str, Any]) -> List[str]:
     if perf is not None:
         extra = ", ".join(f"{n} {v}" for n, v in (("accessibility", acc), ("best practices", bp), ("SEO", seo)) if v is not None)
         lines.append(f"Overall, the page scores {perf}/100 for performance, which is {_rating_word(pm.rate_score(perf))}"
-                     + (f"; other Lighthouse scores: {extra}." if extra else "."))
+                     + (f"; other PageSpeed scores: {extra}." if extra else "."))
     else:
         lines.append("A performance score was not available for this scan.")
 

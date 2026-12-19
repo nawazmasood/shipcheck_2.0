@@ -40,7 +40,7 @@ def rescan():
         return
     st_ = r.performance_metrics.get("scan_settings", {})
     ss["pending"] = ScanConfig(target_url=r.target_url, language=st_.get("language", r.language),
-                               performance_engine=st_.get("performance_engine", "auto"), use_ai=st_.get("use_ai", True),
+                               use_ai=st_.get("use_ai", True),
                                ai_model=st_.get("ai_model"), authorization_confirmed=True)
     ss["before_score"] = r.overall_score
 
@@ -85,7 +85,7 @@ if ss["view"] == "report" and ss["report"]:
 else:
     form = render_home(default_url=ss.get("prefill", ""))
     if form["go"]:
-        cfg = ScanConfig(target_url=form["url"], language=form["language"], performance_engine=form["performance"],
+        cfg = ScanConfig(target_url=form["url"], language=form["language"],
                          use_ai=form["use_ai"], ai_model=form["ai_model"], authorization_confirmed=form["auth"])
         result, error = run_with_progress(cfg)
         if error:

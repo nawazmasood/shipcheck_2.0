@@ -18,7 +18,7 @@ Check that `.env`, `storage/*.db` and `.streamlit/secrets.toml` are not committe
 3. Open **Advanced settings**: choose Python 3.12. Paste secrets only if you need them (see below).
 4. Click **Deploy**. The first build installs `requirements.txt` (Python) and `packages.txt` (system Chromium).
 
-`packages.txt` installs Chromium, and the app automatically uses it. `vendor/axe.min.js` is committed, so the accessibility audit works without Node.
+`packages.txt` installs Chromium, and the app automatically uses it. `vendor/axe.min.js` is committed, so no Node/npm is needed anywhere in this project.
 
 ## 3. Hosted services (Advanced settings -> Secrets)
 All optional; each one fills a gap on Community Cloud.
@@ -31,7 +31,7 @@ GROQ_API_KEY = "gsk_..."
 # SHIPCHECK_TIMEZONE = "Asia/Karachi"    # how dates are displayed
 MAX_AI_ISSUES = "10"                 # Groq is fast, so you can explain more issues per scan
 
-# Performance via Google PageSpeed Insights. Free key from Google Cloud (PageSpeed Insights API)
+# Google PageSpeed Insights (the performance engine). Free key from Google Cloud (enable the PageSpeed Insights API)
 PAGESPEED_API_KEY = "..."
 
 # Persistent reports + screenshots (Supabase)
@@ -49,7 +49,7 @@ Top-level secrets are exposed to the app as environment variables, which is how 
 Screenshots live in a public bucket, so anyone with an exact image URL can open it (URLs contain a random scan id).
 
 ### How the services are chosen
-- **Performance engine** (selectable in the UI): Auto = local Lighthouse if Node exists, else PageSpeed Insights for public URLs, else skipped. PageSpeed Insights cannot test localhost/private URLs. Without a key it works at a low shared quota and may return 429, so set `PAGESPEED_API_KEY`.
+- **Performance:** always measured with Google PageSpeed Insights (no engine choice in the UI). It can only test publicly reachable URLs. Without a key it works at a low shared quota and may return 429, so set `PAGESPEED_API_KEY`.
 - **AI provider** (`LLM_PROVIDER=auto`): Groq if `GROQ_API_KEY` is set, else local Ollama, else deterministic fallback text. Groq has no embeddings endpoint, so RAG uses keyword retrieval with Groq (Ollama + ChromaDB is used only when Ollama is the provider). Findings sent to Groq are the issue title, description and short evidence; credential findings are sent with no evidence values.
 
 ## What works on Community Cloud
@@ -59,7 +59,7 @@ Screenshots live in a public bucket, so anyone with an exact image URL can open 
 | Mobile/desktop screenshots, overflow, console errors | Works (system Chromium) |
 | Links, images, SEO, HTML, security headers, credential scan | Works |
 | axe-core accessibility | Works (vendored `axe.min.js`) |
-| Performance | Works through PageSpeed Insights (public URLs). Local Lighthouse needs Node, which is unavailable. |
+| Performance | Works through Google PageSpeed Insights (public URLs only). |
 | AI explanations | Works with Groq. Without a key, fallback text is used. |
 | Report history | Persistent with Supabase. Without it, local SQLite is lost on restart. |
 

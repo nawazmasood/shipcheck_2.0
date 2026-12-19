@@ -14,8 +14,7 @@ SCREENSHOT_DIR = STORAGE_DIR / "screenshots"
 DB_PATH = Path(os.getenv("SHIPCHECK_DB", STORAGE_DIR / "shipcheck.db"))
 CHROMA_DIR = STORAGE_DIR / "chroma"
 KNOWLEDGE_DIR = BASE_DIR / "rag" / "knowledge"
-_AXE_CANDIDATES = [BASE_DIR / "node_modules" / "axe-core" / "axe.min.js", BASE_DIR / "vendor" / "axe.min.js"]
-AXE_JS_PATH = next((c for c in _AXE_CANDIDATES if c.exists()), _AXE_CANDIDATES[-1])
+AXE_JS_PATH = BASE_DIR / "vendor" / "axe.min.js"  # vendored; no Node/npm needed
 
 
 def _find_chrome():
@@ -51,7 +50,6 @@ VIEWPORTS = {
 
 NAV_TIMEOUT_MS = 30_000
 HTTP_TIMEOUT_S = 8.0
-LIGHTHOUSE_TIMEOUT_S = 150
 MAX_LINKS_CHECKED = 40
 MAX_SCRIPTS_SCANNED = 5
 MAX_RESPONSE_BYTES = 500_000

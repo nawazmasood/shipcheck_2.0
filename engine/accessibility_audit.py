@@ -36,7 +36,7 @@ def run_accessibility_audit(url: str) -> List[Issue]:
     from playwright.sync_api import sync_playwright
 
     if not config.AXE_JS_PATH.exists():
-        raise FileNotFoundError("axe-core not installed. Run `npm install` in the project folder.")
+        raise FileNotFoundError("vendor/axe.min.js is missing. Re-download the project files (it is committed in the repository).")
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True, args=config.BROWSER_ARGS, executable_path=config.CHROME_EXECUTABLE)
         try:
