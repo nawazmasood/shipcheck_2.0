@@ -1,4 +1,4 @@
-"""PageSpeed/Lighthouse metric thresholds, ratings and plain-language explanations (shared by UI, PDF and AI summary)."""
+"""PageSpeed metric thresholds, ratings and plain-language explanations (shared by UI, PDF and AI summary)."""
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple

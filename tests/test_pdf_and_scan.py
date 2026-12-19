@@ -12,7 +12,7 @@ from reporting.pdf_report import _clean, build_pdf
 from scoring.normalizer import normalize
 from scoring.scoring_engine import calculate_scores, verdict
 
-ENGINES = ["browser", "links", "seo", "html", "security", "accessibility", "lighthouse"]
+ENGINES = ["browser", "links", "seo", "html", "security", "accessibility", "pagespeed"]
 
 
 def sample(lang="en", with_perf=True, with_issue=True):
@@ -59,7 +59,6 @@ def test_controller_stores_psi_summary_and_model(monkeypatch, tmp_path):
     monkeypatch.setattr(sc, "run_browser_audit", lambda *a: br)
     monkeypatch.setattr(sc, "run_link_audit", lambda *a: ([], 1, 0))
     monkeypatch.setattr(sc, "run_accessibility_audit", lambda u: [])
-    monkeypatch.setattr(sc, "lighthouse_available", lambda: False)
     monkeypatch.setattr(sc, "run_pagespeed_audit", lambda u: ({"lh_performance_score": 70, "lcp_ms": 3000.0}, []))
     r = sc.run_scan(ScanConfig(target_url="https://8.8.8.8/", authorization_confirmed=True, ai_model="some-model"))
     s = r.performance_metrics["psi_summary"]

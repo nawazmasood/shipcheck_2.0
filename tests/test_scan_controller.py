@@ -18,7 +18,6 @@ def wired(monkeypatch, tmp_path):
     monkeypatch.setattr(sc, "run_browser_audit", lambda url, sid, vps: br)
     monkeypatch.setattr(sc, "run_link_audit", lambda *a: ([], 3, 0))
     monkeypatch.setattr(sc, "run_accessibility_audit", lambda url: [])
-    monkeypatch.setattr(sc, "lighthouse_available", lambda: False)
     monkeypatch.setattr(sc, "run_pagespeed_audit", lambda url: ({"lh_performance_score": 95}, []))
     return sc
 
@@ -34,11 +33,11 @@ def test_requires_authorization_and_safe_url(wired):
         wired.run_scan(ScanConfig(target_url="http://169.254.169.254/", authorization_confirmed=True))
 
 
-def test_auto_engine_falls_back_to_pagespeed_and_saves(wired):
+def test_scan_uses_pagespeed_and_saves(wired):
     events = []
     r = wired.run_scan(cfg(), progress=lambda s, p, m: events.append(p))
     assert r.performance_metrics["performance_source"] == "PageSpeed Insights"
-    assert next(c for c in r.coverage if c.engine_name == "lighthouse").execution_status == "completed"
+    assert next(c for c in r.coverage if c.engine_name == "pagespeed").execution_status == "completed"
     assert r.scan_status == "completed" and r.overall_score is not None and r.tested_weight_percent == 100
     assert events[0] <= events[-1] == 100 and any(i.rule_id == "seo.weak_title" for i in r.issues)
     assert all(i.fix_prompt and i.explanation for i in r.issues)           # fallback explanations + prompts present
@@ -52,13 +51,13 @@ def test_engine_failure_gives_partial_report(wired, monkeypatch):
     r = wired.run_scan(cfg())
     perf = next(c for c in r.category_scores if c.category.value == "performance")
     assert r.scan_status == "partial" and perf.score is None and r.tested_weight_percent == 80.0
-    assert "quota" in next(c for c in r.coverage if c.engine_name == "lighthouse").error_message
+    assert "quota" in next(c for c in r.coverage if c.engine_name == "pagespeed").error_message
 
 
 def test_browser_failure_is_reported_not_raised(wired, monkeypatch):
     def boom(*a): raise RuntimeError("Could not load page")
     monkeypatch.setattr(wired, "run_browser_audit", boom)
-    r = wired.run_scan(cfg(performance_engine="off"))
+    r = wired.run_scan(cfg())
     assert r.scan_status in ("partial", "failed") and r.overall_score is not None or r.scan_status == "failed"
     assert next(c for c in r.coverage if c.engine_name == "browser").execution_status == "failed"
 
@@ -71,7 +70,11 @@ def test_storage_failure_does_not_lose_scan(wired, monkeypatch):
     assert "db down" in r.performance_metrics["storage_error"] and r.overall_score is not None
 
 
-def test_performance_off_is_skipped_not_full_marks(wired):
-    r = wired.run_scan(cfg(performance_engine="off"))
-    assert next(c for c in r.coverage if c.engine_name == "lighthouse").execution_status == "skipped"
+def test_localhost_cannot_be_tested_by_pagespeed_but_scan_continues(wired, monkeypatch):
+    def private(url): raise RuntimeError("PageSpeed Insights can only test publicly reachable URLs (not localhost/private addresses).")
+    monkeypatch.setattr(wired, "run_pagespeed_audit", private)
+    r = wired.run_scan(cfg())
+    cov = next(c for c in r.coverage if c.engine_name == "pagespeed")
+    assert cov.execution_status == "failed" and "publicly reachable" in cov.error_message
     assert next(c for c in r.category_scores if c.category.value == "performance").score is None
+    assert r.overall_score is not None and "psi_summary" not in r.performance_metrics
