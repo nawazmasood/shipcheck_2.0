@@ -25,11 +25,12 @@ def render_performance_tab(report):
 
     st.markdown("**PageSpeed category scores**")
     cats = pm.category_rows(m)
-    cols = st.columns(len(cats))
-    for col, c in zip(cols, cats):
+    cards = []
+    for c in cats:
         v = c["value"]
-        col.markdown(charts.donut([(v or 0, charts.score_color(v)), (100 - (v or 0), "rgba(128,128,128,0.0)")],
-                                  "n/a" if v is None else str(v), c["label"], c["result_meaning"]), unsafe_allow_html=True)
+        cards.append(charts.donut([(v or 0, charts.score_color(v)), (100 - (v or 0), "rgba(128,128,128,0.0)")],
+                                  "n/a" if v is None else str(v), c["label"], c["result_meaning"]))
+    st.markdown(charts.grid(cards), unsafe_allow_html=True)
 
     st.markdown("**Metric breakdown**")
     st.markdown(charts.metrics_table(m), unsafe_allow_html=True)

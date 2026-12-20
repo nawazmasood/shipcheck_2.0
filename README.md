@@ -49,7 +49,7 @@ Run tests: `python -m pytest -q`
 - **Download PDF:** button at the top of every report (English text; Urdu explanations stay in the app).
 - **AI model:** with a `GROQ_API_KEY`, pick any Groq chat model on the scan form (the list is fetched live) or type a custom model id.
 - **Dark/Light mode:** toggle at the top of the sidebar; the choice is kept in the URL (`?theme=dark`) so it survives a reload.
-- **Back to top:** a round arrow button appears at the bottom-right once you scroll down a long report.
+- **Back to top:** a round arrow button sits in the bottom-left corner (it hides while you are at the top of the page).
 - Dates are shown in `SHIPCHECK_TIMEZONE` (default Asia/Karachi); stored timestamps stay in UTC.
 
 ## Optional hosted services

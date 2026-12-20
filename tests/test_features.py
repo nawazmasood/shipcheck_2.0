@@ -118,3 +118,9 @@ def test_group_scans_like_chat_history():
 def test_short_url():
     assert short_url("https://www.books.toscrape.com/") == "books.toscrape.com"
     assert short_url("https://example.com/a/very/long/path/that/goes/on", 20).endswith("…")
+
+
+def test_chart_grid_spaces_cards():
+    g = charts.grid([charts.score_donut(80, 20, "A"), charts.score_donut(50, 20, "B")])
+    assert g.startswith('<div class="sc-grid">') and g.count('class="sc-card"') == 2
+    assert "gap:16px" in charts.CSS and "auto-fit" in charts.CSS and "max-width:100%" in charts.CSS

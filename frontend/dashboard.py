@@ -65,11 +65,11 @@ def render_dashboard(report, on_rescan=None):
     t_issues, t_shots, t_perf, t_cov = st.tabs(["Issues", "Screenshots", "Performance Metrics", "Test coverage"])
     with t_issues:
         st.markdown("**Score breakdown** — points earned out of the points each area is worth")
-        cols = st.columns(6)
-        cols[0].markdown(charts.score_donut(report.overall_score, 100, "Overall", report.verdict, size=124), unsafe_allow_html=True)
-        for col, cs in zip(cols[1:], report.category_scores):
+        cards = [charts.score_donut(report.overall_score, 100, "Overall", report.verdict, size=124)]
+        for cs in report.category_scores:
             sub = f"{cs.issues_count} issue(s)" + (" · partial" if cs.coverage_status == "partial" else "")
-            col.markdown(charts.score_donut(cs.score, cs.weight, CATEGORY_LABELS[cs.category], sub, size=124), unsafe_allow_html=True)
+            cards.append(charts.score_donut(cs.score, cs.weight, CATEGORY_LABELS[cs.category], sub, size=124))
+        st.markdown(charts.grid(cards), unsafe_allow_html=True)
         st.caption("Each of the 5 areas is worth 20 points. Green = earned, red = points lost to issues. "
                    "Areas that could not be tested are excluded from the overall score.")
         st.divider()

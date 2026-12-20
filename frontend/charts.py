@@ -12,7 +12,9 @@ from scoring import psi_metrics as pm
 TRACK = "rgba(128,128,128,0.22)"
 CSS = """
 <style>
-.sc-card{text-align:center;padding:6px 4px}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:8px 0 14px}
+.sc-card{text-align:center;padding:14px 8px 10px;border:1px solid rgba(128,128,128,.28);border-radius:12px;min-width:0}
+.sc-card svg{max-width:100%;height:auto}
 .sc-card .sc-label{font-weight:600;font-size:.9rem;margin-top:2px}
 .sc-card .sc-sub{font-size:.75rem;opacity:.65}
 .sc-summary{border-left:4px solid #2563eb;padding:10px 14px;border-radius:6px;background:rgba(37,99,235,.08);margin:6px 0 14px}
@@ -57,6 +59,11 @@ def donut(segments: Sequence[Tuple[float, str]], center: str, label: str = "", s
     svg = f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}">{"".join(parts)}</svg>'
     return (f'<div class="sc-card">{svg}<div class="sc-label">{html.escape(label)}</div>'
             f'<div class="sc-sub">{html.escape(sub)}</div></div>')
+
+
+def grid(cards: Sequence[str]) -> str:
+    """Lays chart cards out in a responsive grid with even gaps (wraps on narrow screens)."""
+    return f'<div class="sc-grid">{"".join(cards)}</div>'
 
 
 def score_color(score: Optional[float]) -> str:

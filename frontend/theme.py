@@ -49,31 +49,40 @@ table.sc-table th,table.sc-table td{border-color:%(border)s!important}
 .stApp [data-testid="stMetric"]{background-color:transparent!important}
 """
 
+BUTTON_CSS = """
+html{scroll-behavior:smooth}
+[data-testid="stMain"],section.main{scroll-behavior:smooth}
+a#sc-top-btn{position:fixed;left:20px;bottom:20px;width:46px;height:46px;border-radius:50%;background:#2563eb;color:#ffffff!important;
+  font-size:24px;line-height:46px;text-align:center;text-decoration:none!important;box-shadow:0 4px 14px rgba(0,0,0,.35);
+  z-index:999990;transition:opacity .2s ease,transform .2s ease;cursor:pointer}
+a#sc-top-btn:hover{transform:scale(1.1);background:#1d4ed8}
+"""
+
+# Optional enhancer: hides the arrow while the page is at the top and smooth-scrolls on click.
+# The link works without it (plain #anchor), so if scripts are blocked the arrow simply stays visible.
 SCROLL_JS = """
 <script>
 (function () {
   const doc = window.parent.document;                            // top-level page (st.html) or parent of the iframe fallback
-  if (doc.getElementById('sc-scroll-top')) return;               // already installed (survives Streamlit reruns)
+  if (doc.__scTopInstalled) return;
+  doc.__scTopInstalled = true;
   const scrollers = () => [doc.querySelector('[data-testid="stMain"]'), doc.querySelector('section.main'),
                            doc.querySelector('[data-testid="stAppViewContainer"]'), doc.scrollingElement].filter(Boolean);
-  const btn = doc.createElement('button');
-  btn.id = 'sc-scroll-top'; btn.type = 'button'; btn.title = 'Back to top'; btn.setAttribute('aria-label', 'Scroll to top');
-  btn.innerHTML = '&#8593;';
-  Object.assign(btn.style, {position: 'fixed', right: '24px', bottom: '24px', width: '46px', height: '46px', borderRadius: '50%',
-    border: 'none', background: '#2563eb', color: '#ffffff', fontSize: '22px', lineHeight: '46px', textAlign: 'center', padding: '0',
-    cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,0,0,0.35)', zIndex: '999999', opacity: '0', pointerEvents: 'none',
-    transition: 'opacity .2s ease, transform .2s ease'});
-  btn.addEventListener('mouseenter', () => { btn.style.transform = 'scale(1.1)'; });
-  btn.addEventListener('mouseleave', () => { btn.style.transform = 'scale(1)'; });
-  btn.addEventListener('click', () => scrollers().forEach(el => el.scrollTo({top: 0, behavior: 'smooth'})));
-  doc.body.appendChild(btn);
-  const update = () => {
-    const y = Math.max(0, ...scrollers().map(el => el.scrollTop || 0));
-    const show = y > 300;
+  const tick = () => {
+    const btn = doc.getElementById('sc-top-btn');
+    if (!btn) return;
+    if (!btn.__bound) {
+      btn.__bound = true;
+      btn.addEventListener('click', (e) => { e.preventDefault(); scrollers().forEach(el => el.scrollTo({top: 0, behavior: 'smooth'})); });
+    }
+    const live = scrollers().filter(el => el.scrollHeight > el.clientHeight + 5);
+    if (!live.length) { btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; return; }   // unsure: keep it visible
+    const show = Math.max(...live.map(el => el.scrollTop || 0)) > 300;
     btn.style.opacity = show ? '1' : '0';
     btn.style.pointerEvents = show ? 'auto' : 'none';
   };
-  doc.addEventListener('scroll', update, true);                  // capture: catches scrolling of any inner container
+  setInterval(tick, 250);
+  tick();
 })();
 </script>
 """
@@ -120,8 +129,15 @@ def apply_theme() -> None:
         st.markdown(f"<style>{theme_css(mode)}</style>", unsafe_allow_html=True)
 
 
+def top_anchor() -> None:
+    """Invisible target at the very top of the page for the back-to-top link."""
+    st.markdown('<div id="sc-top"></div>', unsafe_allow_html=True)
+
+
 def scroll_to_top_button() -> None:
-    """Newer Streamlit runs the script in the page itself (st.html); older versions fall back to a zero-height iframe component."""
+    """Round arrow fixed at the bottom-left corner. Plain HTML/CSS link, plus an optional script that hides it at the top of the page."""
+    st.markdown(f'<style>{BUTTON_CSS}</style><a id="sc-top-btn" href="#sc-top" target="_self" title="Back to top" aria-label="Scroll to top">&#8593;</a>',
+                unsafe_allow_html=True)
     if "unsafe_allow_javascript" in inspect.signature(st.html).parameters:
         st.html(SCROLL_JS, unsafe_allow_javascript=True)
     else:

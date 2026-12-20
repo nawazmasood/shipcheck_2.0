@@ -64,16 +64,24 @@ def test_native_theme_is_safe_when_unavailable():
     assert theme.native_theme() in ("light", "dark")
 
 
-def test_scroll_button_script():
-    js = theme.SCROLL_JS
-    assert "sc-scroll-top" in js and "scrollTo({top: 0" in js and "getElementById('sc-scroll-top')" in js   # idempotent install
-    assert 'stMain' in js and "addEventListener('scroll', update, true)" in js
-
-
-def test_page_renders_scroll_button_script(monkeypatch):
+def test_scroll_button_markup_is_bottom_left_link_to_top_anchor(monkeypatch):
     at = run(monkeypatch)
     assert not at.exception
-    assert any("sc-scroll-top" in str(e.value) for e in at.get("html"))
+    md = " ".join(m.value for m in at.markdown)
+    assert 'id="sc-top"' in md                                            # target at the top of the page
+    assert 'href="#sc-top"' in md and 'id="sc-top-btn"' in md             # plain link: works without JavaScript
+    assert "left:20px" in md and "bottom:20px" in md and "right:" not in md.split("a#sc-top-btn")[1].split("}")[0]
+
+
+def test_scroll_script_hides_at_top_but_stays_visible_when_unsure():
+    js = theme.SCROLL_JS
+    assert "sc-top-btn" in js and "scrollTo({top: 0" in js and "setInterval(tick" in js and "__scTopInstalled" in js
+    assert "keep it visible" in js and "> 300" in js and "stMain" in js
+
+
+def test_page_runs_enhancer_script(monkeypatch):
+    at = run(monkeypatch)
+    assert any("sc-top-btn" in str(e.value) for e in at.get("html"))
 
 
 def test_scroll_button_falls_back_to_component_on_old_streamlit(monkeypatch):
@@ -81,4 +89,4 @@ def test_scroll_button_falls_back_to_component_on_old_streamlit(monkeypatch):
     monkeypatch.setattr(theme.inspect, "signature", lambda f: type("S", (), {"parameters": {"body": 1}})())
     monkeypatch.setattr(theme.components, "html", lambda js, height=0: calls.update(js=js, height=height))
     theme.scroll_to_top_button()
-    assert "sc-scroll-top" in calls["js"] and calls["height"] == 0
+    assert "sc-top-btn" in calls["js"] and calls["height"] == 0

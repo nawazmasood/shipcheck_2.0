@@ -14,6 +14,7 @@ st.set_page_config(page_title="ShipCheck", page_icon="🚢", layout="wide")
 charts.inject_css()
 theme.init_theme()
 theme.apply_theme()
+theme.top_anchor()
 ss = st.session_state
 ss.setdefault("view", "new")
 ss.setdefault("report", None)
@@ -98,5 +99,4 @@ else:
             st.rerun()
 
 
-with st.sidebar:
-    theme.scroll_to_top_button()
+theme.scroll_to_top_button()
