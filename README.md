@@ -48,6 +48,8 @@ Run tests: `python -m pytest -q`
 - **Report tabs:** Issues (score pies per area), Screenshots, Performance Metrics (Google PageSpeed Insights with a 5-line summary, category gauges and a metric table), Test coverage.
 - **Download PDF:** button at the top of every report (English text; Urdu explanations stay in the app).
 - **AI model:** with a `GROQ_API_KEY`, pick any Groq chat model on the scan form (the list is fetched live) or type a custom model id.
+- **Dark/Light mode:** toggle at the top of the sidebar; the choice is kept in the URL (`?theme=dark`) so it survives a reload.
+- **Back to top:** a round arrow button appears at the bottom-right once you scroll down a long report.
 - Dates are shown in `SHIPCHECK_TIMEZONE` (default Asia/Karachi); stored timestamps stay in UTC.
 
 ## Optional hosted services

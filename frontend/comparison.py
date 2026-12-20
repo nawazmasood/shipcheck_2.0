@@ -1,3 +1,4 @@
+import pandas as pd
 import streamlit as st
 
 from ai.retest_analyst import compare_reports
@@ -15,7 +16,7 @@ def render_comparison(prev, cur):
     c3.metric("Issues resolved", len(cmp.resolved_issues))
     st.info(cmp.summary)
     rows = [{"Category": CATEGORY_LABELS[Category(k)], "Change": ("—" if v is None else f"{v:+}")} for k, v in cmp.category_differences.items()]
-    st.dataframe(rows, hide_index=True, width="stretch")
+    st.table(pd.DataFrame([[r["Category"], r["Change"]] for r in rows], columns=["Category", "Change"]).set_index("Category"))
     t1, t2, t3 = st.tabs([f"✅ Resolved ({len(cmp.resolved_issues)})", f"⏳ Persisting ({len(cmp.persisting_issues)})",
                           f"⚠️ Regressed ({len(cmp.regressed_issues)})"])
     with t1:

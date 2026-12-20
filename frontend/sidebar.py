@@ -1,12 +1,15 @@
 """Chat-style scan history in the sidebar."""
 import streamlit as st
 
+from frontend import theme
+
 from frontend.format import fmt_time, group_scans, score_badge, short_url, to_local
 
 
 def render_sidebar(rows, active_id, on_new, on_open, backend: str):
     sb = st.sidebar
     sb.markdown("## 🚢 ShipCheck")
+    theme.render_toggle(sb)
     sb.button("＋  New scan", on_click=on_new, type="primary", width="stretch", key="btn_new")
     sb.markdown("##### History")
     if not rows:

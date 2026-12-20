@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 
 from frontend import charts
@@ -83,9 +84,9 @@ def render_dashboard(report, on_rescan=None):
     with t_perf:
         render_performance_tab(report)
     with t_cov:
-        st.dataframe([{"Engine": c.engine_name, "Status": c.execution_status, "Checks": c.completed_checks,
-                       "Failed": c.failed_checks, "Error": c.error_message or ""} for c in report.coverage],
-                     hide_index=True, width="stretch")
+        cols = ["Engine", "Status", "Checks", "Failed", "Error"]
+        st.table(pd.DataFrame([[c.engine_name, c.execution_status, c.completed_checks, c.failed_checks, c.error_message or ""]
+                               for c in report.coverage], columns=cols).set_index("Engine"))
         ai = report.performance_metrics.get("ai", {})
         if ai:
             who = ai.get("provider")

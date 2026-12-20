@@ -2,7 +2,7 @@
 import streamlit as st
 
 from database import store as repo
-from frontend import charts
+from frontend import charts, theme
 from frontend.comparison import render_comparison
 from frontend.dashboard import render_dashboard
 from frontend.home import render_home
@@ -12,6 +12,8 @@ from models.schemas import ScanConfig
 
 st.set_page_config(page_title="ShipCheck", page_icon="🚢", layout="wide")
 charts.inject_css()
+theme.init_theme()
+theme.apply_theme()
 ss = st.session_state
 ss.setdefault("view", "new")
 ss.setdefault("report", None)
@@ -94,3 +96,7 @@ else:
             recent_scans.clear()
             ss["report"], ss["view"] = result, "report"
             st.rerun()
+
+
+with st.sidebar:
+    theme.scroll_to_top_button()
